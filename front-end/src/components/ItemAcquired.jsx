@@ -1,24 +1,46 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useGameData } from "../hooks/useGameData";
-import ItemIcon from "./ItemIcon";
+import ItemIcon, { itemIconImages } from "./ItemIcon";
 import bannerAsset from "../assets/inventory/item-acquired-banner.png";
-import coinAsset from "../assets/inventory/coin.png";
 import "./ItemAcquired.css";
 
-export const itemAcquiredImages = [bannerAsset, coinAsset];
+export const itemAcquiredImages = [bannerAsset, ...itemIconImages];
+
+function AcquiredBanner({ label, onDismiss, children }) {
+  return (
+    <div className="item-acquired" role="status" aria-live="polite" aria-atomic="true"
+      aria-label={label}
+      onAnimationEnd={(event) => { if (event.target === event.currentTarget) onDismiss?.(); }}>
+      <img className="item-acquired__banner" src={bannerAsset} alt="" draggable={false} />
+      {children}
+    </div>
+  );
+}
 
 export default function ItemAcquired({ name, icon, count = 1, onDismiss }) {
   return (
-    <div className="item-acquired" role="status" aria-live="polite" aria-atomic="true"
-      aria-label={`Received ${name}, quantity ${count}`}
-      onAnimationEnd={(event) => { if (event.target === event.currentTarget) onDismiss?.(); }}>
-      <img className="item-acquired__banner" src={bannerAsset} alt="" draggable={false} />
+    <AcquiredBanner label={`Received ${name}, quantity ${count}`} onDismiss={onDismiss}>
       <ItemIcon icon={icon} className="item-acquired__icon" />
       <p className="item-acquired__text" aria-hidden="true">
         <span className="item-acquired__name">{name}</span>
         <span className="item-acquired__amount">+ <span>{count}</span></span>
       </p>
-    </div>
+    </AcquiredBanner>
+  );
+}
+
+export function CharacterUnlocked({ characterId, name, avatar, onDismiss }) {
+  return (
+    <AcquiredBanner label={`${name} unlocked`} onDismiss={onDismiss}>
+      <Link className="item-acquired__character" data-character={characterId} to="/chat" aria-label={`${name} unlocked. View all characters`}>
+        {avatar && <img className="item-acquired__icon" src={avatar} alt="" draggable={false} />}
+        <p className="item-acquired__text item-acquired__text--character" aria-hidden="true">
+          <span className="item-acquired__name">{name}</span>
+          <span className="item-acquired__hint">Character unlocked</span>
+        </p>
+      </Link>
+    </AcquiredBanner>
   );
 }
 
